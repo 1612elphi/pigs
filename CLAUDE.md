@@ -1,0 +1,1 @@
+- do not build in this codebase, i'm doing that in a seperate window
