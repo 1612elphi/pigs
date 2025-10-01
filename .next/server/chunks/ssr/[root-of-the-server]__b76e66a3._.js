@@ -1,0 +1,3 @@
+module.exports=[18622,(a,b,c)=>{b.exports=a.x("next/dist/compiled/next-server/app-page-turbo.runtime.prod.js",()=>require("next/dist/compiled/next-server/app-page-turbo.runtime.prod.js"))},8697,(a,b,c)=>{"use strict";b.exports=a.r(18622)},60665,(a,b,c)=>{"use strict";b.exports=a.r(8697).vendored["react-ssr"].ReactJsxRuntime},55064,(a,b,c)=>{"use strict";b.exports=a.r(8697).vendored["react-ssr"].React},80089,(a,b,c)=>{"use strict";b.exports=a.r(8697).vendored["react-ssr"].ReactDOM},12632,a=>{a.v("/_next/static/media/logo-pix-bg.ca90481e.png")}];
+
+//# sourceMappingURL=%5Broot-of-the-server%5D__b76e66a3._.js.map

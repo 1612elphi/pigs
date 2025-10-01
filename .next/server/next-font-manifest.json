@@ -1,0 +1,16 @@
+{
+  "app": {
+    "[project]/GitRepos/pigs/src/app/_not-found/page": [
+      "static/media/Univers Next Pro Medium-s.p.94c20877.ttf",
+      "static/media/Univers Next Pro Medium Condensed-s.p.5dcbfe00.ttf"
+    ],
+    "[project]/GitRepos/pigs/src/app/page": [
+      "static/media/Univers Next Pro Medium-s.p.94c20877.ttf",
+      "static/media/Univers Next Pro Medium Condensed-s.p.5dcbfe00.ttf",
+      "static/media/comic_sans-s.p.587cc30f.ttf"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pages": {},
+  "pagesUsingSizeAdjust": false
+}
