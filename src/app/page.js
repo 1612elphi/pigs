@@ -12,6 +12,9 @@ import ConstantsMode from "../components/ConstantsMode";
 import DeeperMathMode from "../components/DeeperMathMode";
 import LittleBitchMode from "../components/LittleBitchMode";
 import AboutMode from "../components/AboutMode";
+import AspectRatioMode from "../components/AspectRatioMode";
+import PercentageMode from "../components/PercentageMode";
+import ClockMode from "../components/ClockMode";
 import { useCalculatorState } from "../hooks/useCalculatorState";
 import { useKeyboardHandlers } from "../hooks/useKeyboardHandlers";
 
@@ -83,8 +86,11 @@ import { useKeyboardHandlers } from "../hooks/useKeyboardHandlers";
 const MENU_OPTIONS = [
   "Conversion Mode",
   "Paper Sizes",
+  "Aspect Ratio",
+  "Percentage",
   "Constants Library",
   "Deeper Math",
+  "Clock",
   "Little Bitch Mode",
   "About",
 ];
@@ -100,6 +106,8 @@ export default function Home() {
     setStackViewOffset,
     status,
     setStatus,
+    clipboard,
+    setClipboard,
     tape,
     helpModeActive,
     currentHelpText,
@@ -117,8 +125,11 @@ export default function Home() {
   const [menuSelection, setMenuSelection] = useState(0);
   const [conversionActive, setConversionActive] = useState(false);
   const [paperSizesActive, setPaperSizesActive] = useState(false);
+  const [aspectRatioActive, setAspectRatioActive] = useState(false);
+  const [percentageActive, setPercentageActive] = useState(false);
   const [constantsActive, setConstantsActive] = useState(false);
   const [deeperMathActive, setDeeperMathActive] = useState(false);
+  const [clockActive, setClockActive] = useState(false);
   const [littleBitchMode, setLittleBitchMode] = useState(false);
   const [aboutActive, setAboutActive] = useState(false);
 
@@ -127,12 +138,18 @@ export default function Home() {
     new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
   );
 
+  // Idle detection for auto-activating clock
+  const lastInteractionRef = React.useRef(Date.now());
+
   // Keyboard handlers
   const handleHardReset = () => {
     setConversionActive(false);
     setPaperSizesActive(false);
+    setAspectRatioActive(false);
+    setPercentageActive(false);
     setConstantsActive(false);
     setDeeperMathActive(false);
+    setClockActive(false);
     setLittleBitchMode(false);
     setAboutActive(false);
     setShowMenu(false);
@@ -148,6 +165,14 @@ export default function Home() {
       setShowMenu(false);
       setPaperSizesActive(true);
       setStatus("Paper Sizes");
+    } else if (option === "Aspect Ratio") {
+      setShowMenu(false);
+      setAspectRatioActive(true);
+      setStatus("Aspect Ratio");
+    } else if (option === "Percentage") {
+      setShowMenu(false);
+      setPercentageActive(true);
+      setStatus("Percentage");
     } else if (option === "Constants Library") {
       setShowMenu(false);
       setConstantsActive(true);
@@ -156,6 +181,10 @@ export default function Home() {
       setShowMenu(false);
       setDeeperMathActive(true);
       setStatus("Deeper Math");
+    } else if (option === "Clock") {
+      setShowMenu(false);
+      setClockActive(true);
+      setStatus("Clock");
     } else if (option === "Little Bitch Mode") {
       setShowMenu(false);
       setLittleBitchMode(true);
@@ -204,6 +233,20 @@ export default function Home() {
     addToTape(name, valueString);
   };
 
+  const handleAspectRatioCommit = (value, label) => {
+    setX(value);
+    setAspectRatioActive(false);
+    setStatus(`X ← ${label}`);
+    addToTape(label, value);
+  };
+
+  const handlePercentageCommit = (value, label) => {
+    setX(value);
+    setPercentageActive(false);
+    setStatus(`X ← ${label}`);
+    addToTape(label, value);
+  };
+
   useKeyboardHandlers({
     ...calculatorState,
     showTape,
@@ -215,7 +258,7 @@ export default function Home() {
     menuSelection,
     setMenuSelection,
     menuOptions: MENU_OPTIONS,
-    conversionActive: conversionActive || paperSizesActive || constantsActive || deeperMathActive || littleBitchMode,
+    conversionActive: conversionActive || paperSizesActive || aspectRatioActive || percentageActive || constantsActive || deeperMathActive || clockActive || littleBitchMode,
     onMenuSelect: handleMenuSelect,
     onHardReset: handleHardReset,
   });
@@ -232,6 +275,66 @@ export default function Home() {
     }, 15000);
     return () => clearInterval(id);
   }, []);
+
+  // Track user interaction for idle detection
+  useEffect(() => {
+    const handleInteraction = () => {
+      lastInteractionRef.current = Date.now();
+    };
+
+    // Listen for any user input
+    window.addEventListener("keydown", handleInteraction);
+    window.addEventListener("mousemove", handleInteraction);
+    window.addEventListener("click", handleInteraction);
+
+    return () => {
+      window.removeEventListener("keydown", handleInteraction);
+      window.removeEventListener("mousemove", handleInteraction);
+      window.removeEventListener("click", handleInteraction);
+    };
+  }, []);
+
+  // Check for idle timeout every 10 seconds (non-blocking)
+  useEffect(() => {
+    const IDLE_TIMEOUT = 5 * 60 * 1000; // 5 minutes in milliseconds
+
+    const checkIdle = setInterval(() => {
+      const now = Date.now();
+      const timeSinceLastInteraction = now - lastInteractionRef.current;
+
+      // Only activate clock if not already in a mode and idle timeout reached
+      const isInAnyMode =
+        conversionActive ||
+        paperSizesActive ||
+        aspectRatioActive ||
+        percentageActive ||
+        constantsActive ||
+        deeperMathActive ||
+        clockActive ||
+        littleBitchMode ||
+        aboutActive ||
+        showMenu ||
+        showTape;
+
+      if (!isInAnyMode && timeSinceLastInteraction >= IDLE_TIMEOUT) {
+        setClockActive(true);
+      }
+    }, 10000); // Check every 10 seconds
+
+    return () => clearInterval(checkIdle);
+  }, [
+    conversionActive,
+    paperSizesActive,
+    aspectRatioActive,
+    percentageActive,
+    constantsActive,
+    deeperMathActive,
+    clockActive,
+    littleBitchMode,
+    aboutActive,
+    showMenu,
+    showTape,
+  ]);
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col font-sans">
@@ -262,6 +365,32 @@ export default function Home() {
           setStatus={setStatus}
           onCommit={handlePaperSizeCommit}
         />
+      ) : aspectRatioActive ? (
+        <AspectRatioMode
+          isActive={aspectRatioActive}
+          onExit={() => {
+            setAspectRatioActive(false);
+            setStatus("");
+          }}
+          onHardReset={handleHardReset}
+          onShowTape={() => setShowTape(true)}
+          setStatus={setStatus}
+          onCommit={handleAspectRatioCommit}
+        />
+      ) : percentageActive ? (
+        <PercentageMode
+          isActive={percentageActive}
+          onExit={() => {
+            setPercentageActive(false);
+            setStatus("");
+          }}
+          onHardReset={handleHardReset}
+          onShowTape={() => setShowTape(true)}
+          setStatus={setStatus}
+          onCommit={handlePercentageCommit}
+          clipboard={clipboard}
+          setClipboard={setClipboard}
+        />
       ) : constantsActive ? (
         <ConstantsMode
           isActive={constantsActive}
@@ -289,6 +418,15 @@ export default function Home() {
           setX={setX}
           addToTape={addToTape}
           saveToHistory={saveToHistory}
+        />
+      ) : clockActive ? (
+        <ClockMode
+          isActive={clockActive}
+          onExit={() => {
+            setClockActive(false);
+            setStatus("");
+            lastInteractionRef.current = Date.now(); // Reset idle timer on exit
+          }}
         />
       ) : littleBitchMode ? (
         <LittleBitchMode
